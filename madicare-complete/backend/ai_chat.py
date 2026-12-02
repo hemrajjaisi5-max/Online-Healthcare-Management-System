@@ -1,0 +1,1 @@
+# Optional future extension. This app does not provide diagnosis or treatment advice.\n

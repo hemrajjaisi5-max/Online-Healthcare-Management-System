@@ -1,0 +1,1 @@
+# Reminder records are stored in SQLite and displayed in the app. No background push/SMS/email service is configured.\n
