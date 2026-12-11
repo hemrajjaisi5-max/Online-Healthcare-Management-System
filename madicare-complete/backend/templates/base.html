@@ -17,5 +17,14 @@
 {% endif %}
 <main class="page">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer class="footer">MediCare · Organize your medicines and reminders.<span>For health decisions, follow advice from a qualified healthcare professional.</span></footer>
+
+<div class="med-bot" id="medBot">
+<button class="med-bot-launch" id="medBotLaunch" type="button" aria-label="Open medicine assistant" aria-expanded="false">💊 Medicine Assistant</button>
+<section class="med-bot-panel" id="medBotPanel" aria-label="Medicine information chat" hidden>
+<header class="med-bot-head"><div><strong>Medicine Assistant</strong><small>Medicine information lookup</small></div><button type="button" id="medBotClose" aria-label="Close chat">×</button></header>
+<div class="med-bot-messages" id="medBotMessages" aria-live="polite"><div class="med-bot-message bot">Hi! Enter a medicine's brand or generic name. I can look up official label information about its general use and listed warnings. I cannot prescribe or recommend a dose.</div></div>
+<form class="med-bot-form" id="medBotForm"><input id="medBotInput" type="text" maxlength="100" placeholder="Enter medicine name..." autocomplete="off" required><button type="submit">Send</button></form>
+<p class="med-bot-disclaimer">Educational information only, not personal medical advice. Ask a doctor or pharmacist before using or changing any medicine.</p>
+</section></div>
 <script src="{{ url_for('static',filename='js/app.js') }}"></script>
-{% if session.get('user_id') %}<script src="{{ url_for('static',filename='js/reminder-alerts.js') }}"></script>{% endif %}</body></html>
+{% if session.get('user_id') %}<script src="{{ url_for('static',filename='js/reminder-alerts.js') }}"></script>{% endif %}<script src="{{ url_for('static',filename='js/medicine-chatbot.js') }}"></script></body></html>
