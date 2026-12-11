@@ -28,7 +28,7 @@ const parts=[
 ["Labeled uses",trim(field(r,["indications_and_usage","indications"]))],
 ["Important label warnings",trim(field(r,["warnings","warnings_and_cautions","boxed_warning"]))],
 ["Listed side effects",trim(field(r,["adverse_reactions"]))]
-].filter((p,i)=>p[1]&&(i===0||p[1].toLowerCase()!==parts?.[0]?.[1]?.toLowerCase()));
+].filter(p=>p[1]);
 const answer=parts.map(p=>p[0]+": "+p[1]).join("\n\n");
 add(answer,"bot");
 add("This label may not cover every brand, country, or patient situation. I have not checked whether this medicine is suitable for you or interacts with another medicine. Ask a doctor or pharmacist before taking it. I won't provide a personal dose.","bot");
