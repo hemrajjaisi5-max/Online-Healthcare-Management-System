@@ -144,6 +144,22 @@ def delete_reminder(item_id):
     get_db().commit(); flash("Reminder deleted.","success")
     return redirect(url_for("main.reminders"))
 
+@bp.route("/api/reminders")
+@login_required
+def api_reminders():
+    """Return pending reminders for browser-side alerts."""
+    rows = get_db().execute(
+        """SELECT r.id, r.reminder_date, r.reminder_time, r.status,
+                  m.name AS medicine_name, m.dosage
+           FROM reminders r JOIN medicines m ON m.id = r.medicine_id
+           WHERE r.user_id = ? AND r.status = 'Pending'
+           ORDER BY r.reminder_date, r.reminder_time""",
+        (session["user_id"],)
+    ).fetchall()
+    from flask import jsonify
+    return jsonify([dict(row) for row in rows])
+
+
 @bp.route("/health-tips")
 def health_tips():
     tips=[
