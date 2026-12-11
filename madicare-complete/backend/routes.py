@@ -10,9 +10,25 @@ bp = Blueprint("main", __name__)
 def login_required(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
-        if "user_id" not in session:
+        user_id = session.get("user_id")
+        if not user_id:
             flash("Please log in to continue.", "info")
             return redirect(url_for("main.login"))
+
+        # A redeploy or restored SQLite file can leave an old browser session
+        # whose user row no longer exists. Clear it before any foreign-key write.
+        user = get_db().execute(
+            "SELECT id FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if user is None:
+            session.clear()
+            flash(
+                "Your previous session is no longer linked to an account. "
+                "Please create an account again or log in with an existing account.",
+                "warning"
+            )
+            return redirect(url_for("main.login"))
+
         return fn(*args, **kwargs)
     return wrapped
 
