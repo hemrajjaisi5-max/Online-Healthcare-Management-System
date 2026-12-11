@@ -16,8 +16,19 @@ def close_db(error=None):
     if db is not None:
         db.close()
 
+def _add_missing_columns(table, columns):
+    """Safely add newer optional columns to an existing SQLite database."""
+    db = get_db()
+    existing = {
+        row["name"] for row in db.execute(f"PRAGMA table_info({table})").fetchall()
+    }
+    for name, definition in columns.items():
+        if name not in existing:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
 def init_db():
-    get_db().executescript("""
+    db = get_db()
+    db.executescript("""
     CREATE TABLE IF NOT EXISTS users(
       id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -38,4 +49,17 @@ def init_db():
       FOREIGN KEY(medicine_id) REFERENCES medicines(id) ON DELETE CASCADE
     );
     """)
-    get_db().commit()
+
+    # Existing Render/SQLite databases are not changed by CREATE TABLE IF NOT EXISTS.
+    # Add optional fields introduced by newer MediCare versions without deleting data.
+    _add_missing_columns("medicines", {
+        "frequency": "TEXT NOT NULL DEFAULT 'As directed'",
+        "notes": "TEXT DEFAULT ''",
+        "start_date": "TEXT DEFAULT ''",
+        "end_date": "TEXT DEFAULT ''",
+        "created_at": "TEXT DEFAULT ''"
+    })
+    _add_missing_columns("reminders", {
+        "status": "TEXT DEFAULT 'Pending'"
+    })
+    db.commit()
