@@ -1,7 +1,7 @@
 from datetime import date
 import sqlite3
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
 from database import get_db
 from model import create_user, authenticate_user
 
