@@ -7,11 +7,14 @@
 <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button><nav id="mainNav">
 {% if session.get('user_id') %}<a href="{{ url_for('main.dashboard') }}">Dashboard</a><a href="{{ url_for('main.medicines') }}">Medicines</a><a href="{{ url_for('main.reminders') }}">Reminders</a><a href="{{ url_for('main.health_tips') }}">Health tips</a><a class="nav-cta" href="{{ url_for('main.logout') }}">Log out</a>
 {% else %}<a href="{{ url_for('main.health_tips') }}">Health tips</a><a href="{{ url_for('main.login') }}">Log in</a><a class="nav-cta" href="{{ url_for('main.register') }}">Create account</a>{% endif %}</nav></header>
-{% if session.get('user_id') %}<div class="reminder-alert-bar" id="reminderAlertBar">
-  <span>🔔 Medicine alerts are available on this device.</span>
-  <button type="button" class="button secondary tiny" id="enableAlerts">Enable alerts & ringtone</button>
-  <span class="alert-help" id="alertHelp" role="status"></span>
-</div>{% endif %}
+{% if session.get('user_id') %}
+<section class="reminder-alert-bar" id="reminderAlertBar" aria-label="Medicine alert controls">
+  <div class="alert-copy"><span class="alert-icon" aria-hidden="true">♬</span><div><strong>Medicine alerts</strong><small>Enable sound and desktop notifications on this device.</small></div></div>
+  <div class="alert-controls"><button type="button" class="button secondary tiny" id="enableAlerts">Enable sound &amp; notifications</button><button type="button" class="button tiny alarm-stop" id="stopAlarm" hidden>Stop alarm</button></div>
+  <p class="alert-help" id="alertHelp" role="status">Alerts work while this MediCare page is open. Browser permissions are required for desktop notifications.</p>
+  <div class="alarm-status" id="alarmStatus" role="status" aria-live="assertive" hidden></div>
+</section>
+{% endif %}
 <main class="page">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer class="footer">MediCare · Organize your medicines and reminders.<span>For health decisions, follow advice from a qualified healthcare professional.</span></footer>
 <script src="{{ url_for('static',filename='js/app.js') }}"></script>
