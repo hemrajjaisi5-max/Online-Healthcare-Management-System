@@ -186,3 +186,61 @@ def health_tips():
       ("Attend check-ups","Use appointments to review your care plan and ask questions.")
     ]
     return render_template("tips.html",tips=tips)
+
+
+@bp.route("/api/chat", methods=["POST"])
+def medicine_ai_chat():
+    """Safe, short-turn AI assistant for MediCare medicine information."""
+    from flask import jsonify
+    import os
+    from openai import OpenAI
+
+    if not os.environ.get("OPENAI_API_KEY"):
+        return jsonify({"error": "The AI assistant is not configured yet. Please add the API key in the server settings."}), 503
+
+    payload = request.get_json(silent=True) or {}
+    messages = payload.get("messages")
+    if not isinstance(messages, list) or not messages or len(messages) > 10:
+        return jsonify({"error": "Please send a valid chat message."}), 400
+
+    safe_messages = []
+    for item in messages[-10:]:
+        if not isinstance(item, dict) or item.get("role") not in ("user", "assistant"):
+            return jsonify({"error": "Invalid chat format."}), 400
+        content = item.get("content")
+        if not isinstance(content, str) or not content.strip() or len(content) > 1200:
+            return jsonify({"error": "Each message must be between 1 and 1200 characters."}), 400
+        safe_messages.append({"role": item["role"], "content": content.strip()})
+
+    if safe_messages[-1]["role"] != "user":
+        return jsonify({"error": "Please send a user message."}), 400
+
+    instructions = (
+        "You are MediCare Assistant, a friendly educational chatbot inside a student medicine-reminder website. "
+        "Use clear, simple English or Hinglish matching the user's language. You may answer general questions "
+        "and explain medicine names, broad purposes, common label information, and general health concepts. "
+        "You are not a doctor and must not diagnose, prescribe, recommend starting/stopping/changing a medicine, "
+        "choose a medicine for a person, calculate or suggest a personal dose, or decide whether a drug combination "
+        "is safe. For personal treatment, dosing, interactions, pregnancy, allergies, children, or existing conditions, "
+        "ask the user to consult a qualified doctor or pharmacist and follow the official package/prescription label. "
+        "Do not claim certainty if information varies by brand or country. Do not invent citations or label details. "
+        "If the user describes a serious or rapidly worsening symptom, possible overdose, or medication emergency, "
+        "tell them to inform a trusted adult immediately and contact local emergency medical services or a poison "
+        "information service. Do not ask for passwords, account details, or unnecessary personal health information. "
+        "Keep answers concise, kind, and non-alarming. Explain that this is educational information, not medical advice."
+    )
+    try:
+        client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        response = client.responses.create(
+            model=os.environ.get("OPENAI_MODEL", "gpt-6-luna"),
+            instructions=instructions,
+            input=safe_messages,
+            max_output_tokens=500
+        )
+        answer = (response.output_text or "").strip()
+        if not answer:
+            raise RuntimeError("Empty assistant response")
+        return jsonify({"reply": answer})
+    except Exception:
+        current_app.logger.exception("MediCare AI chat request failed")
+        return jsonify({"error": "The assistant is temporarily unavailable. Please try again in a moment."}), 502
