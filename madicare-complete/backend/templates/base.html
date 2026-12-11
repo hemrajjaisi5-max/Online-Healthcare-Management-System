@@ -19,11 +19,11 @@
 <footer class="footer">MediCare · Organize your medicines and reminders.<span>For health decisions, follow advice from a qualified healthcare professional.</span></footer>
 
 <div class="med-bot" id="medBot">
-<button class="med-bot-launch" id="medBotLaunch" type="button" aria-label="Open medicine assistant" aria-expanded="false">💊 Medicine Assistant</button>
+<button class="med-bot-launch" id="medBotLaunch" type="button" aria-label="Open medicine assistant" aria-expanded="false">💊 MediCare AI Assistant</button>
 <section class="med-bot-panel" id="medBotPanel" aria-label="Medicine information chat" hidden>
-<header class="med-bot-head"><div><strong>Medicine Assistant</strong><small>Medicine information lookup</small></div><button type="button" id="medBotClose" aria-label="Close chat">×</button></header>
-<div class="med-bot-messages" id="medBotMessages" aria-live="polite"><div class="med-bot-message bot">Hi! Enter a medicine's brand or generic name. I can look up official label information about its general use and listed warnings. I cannot prescribe or recommend a dose.</div></div>
-<form class="med-bot-form" id="medBotForm"><input id="medBotInput" type="text" maxlength="100" placeholder="Enter medicine name..." autocomplete="off" required><button type="submit">Send</button></form>
+<header class="med-bot-head"><div><strong>MediCare AI Assistant</strong><small>Ask me about medicines and MediCare</small></div><button type="button" id="medBotClose" aria-label="Close chat">×</button></header>
+<div class="med-bot-messages" id="medBotMessages" aria-live="polite"><div class="med-bot-message bot">Hi! I'm your MediCare AI Assistant. Ask me about medicine information, common terms, or how to use this website. I can explain general information, but I cannot diagnose or prescribe.</div></div>
+<form class="med-bot-form" id="medBotForm"><input id="medBotInput" type="text" maxlength="100" placeholder="Ask me anything..." autocomplete="off" required><button type="submit">Send</button></form>
 <p class="med-bot-disclaimer">Educational information only, not personal medical advice. Ask a doctor or pharmacist before using or changing any medicine.</p>
 </section></div>
 <script src="{{ url_for('static',filename='js/app.js') }}"></script>
