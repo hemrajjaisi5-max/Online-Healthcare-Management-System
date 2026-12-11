@@ -6,6 +6,8 @@ Flask + SQLite application based on the uploaded MediCare project.
 - User registration, login and logout with hashed passwords
 - Per-user medicine list: add, view, edit and delete
 - Reminders: create, list, update status (Pending/Taken/Skipped), delete
+- Loud repeating browser alarm for due medicine reminders, with a Stop Alarm control
+- Browser notification permission prompt and reminder checks while the MediCare page is open
 - Dashboard summary and general health-organization tips
 - Responsive desktop and mobile interface
 
@@ -27,4 +29,4 @@ Flask + SQLite application based on the uploaded MediCare project.
 SQLite database is created automatically in `backend/database/medicare.db`.
 
 ## Notes
-This is a student project, not a certified medical product. Reminder entries are saved and shown in the app, but no background push, SMS or email notifications are configured. Do not use real patient data in a public demo. Before deployment, set a strong `SECRET_KEY`, disable debug mode, use HTTPS, and review privacy/security requirements.
+This is a student project, not a certified medical product. The loud ringtone and browser-side reminder checks work while the MediCare page is open and after the user enables sound on that device. Browsers do not let a website force notification permission or guarantee a custom ringtone when the page/browser is closed. No Web Push, SMS or email delivery is configured. Do not use real patient data in a public demo. Before deployment, set a strong `SECRET_KEY`, disable debug mode, use HTTPS, and review privacy/security requirements.
